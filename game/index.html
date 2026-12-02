@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Sunpetal Acres — a gardening game</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #2e4a2f; font-family: "Segoe UI", system-ui, sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #stage { position: relative; width: 1280px; height: 720px; flex: none; transform-origin: center center; box-shadow: 0 8px 40px rgba(0,0,0,.45); }
+  #game-canvas { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; display: block; }
+  .panel { position: absolute; background: rgba(255, 253, 240, 0.96); color: #3a2f1d; padding: 10px 12px; }
+  .panel h2 { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: #6b8f3e; margin-bottom: 8px; }
+  #topbar { left: 0; top: 0; width: 1280px; height: 56px; display: flex; align-items: center; gap: 18px; padding: 0 16px; background: #fffdf0; border-bottom: 3px solid #6b8f3e; }
+  #topbar .title { font-size: 24px; font-weight: 800; color: #4a7a2e; white-space: nowrap; }
+  #topbar .title small { font-size: 12px; font-weight: 600; color: #8a7a55; display: block; letter-spacing: 1px; }
+  #coins { font-size: 22px; font-weight: 800; color: #b8860b; background: #fff3c4; border: 2px solid #e8c85a; border-radius: 20px; padding: 2px 14px; }
+  #earned, #day-label { font-size: 15px; font-weight: 700; color: #5a4a2a; }
+  #day-label { background: #eaf3dc; border-radius: 12px; padding: 4px 10px; }
+  #topbar .spacer { flex: 1; }
+  #end-day { font-size: 16px; font-weight: 800; color: #fff; background: #4a7a2e; border: none; border-radius: 10px; padding: 10px 18px; cursor: pointer; }
+  #end-day:hover { background: #5b8f3a; }
+  #left-panel { left: 0; top: 56px; width: 200px; height: 624px; border-right: 3px solid #6b8f3e; }
+  #right-panel { right: 0; top: 56px; width: 304px; height: 624px; border-left: 3px solid #6b8f3e; overflow: hidden; }
+  #bottombar { left: 0; bottom: 0; width: 1280px; height: 40px; display: flex; align-items: center; justify-content: center; background: #fffdf0; border-top: 3px solid #6b8f3e; font-size: 13px; color: #6a5c3e; gap: 8px; }
+  #bottombar b { color: #4a7a2e; }
+  .seed-row { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; margin-bottom: 4px; background: #f7f3e2; }
+  .seed-row:hover { border-color: #c9dba8; }
+  .seed-row.selected { border-color: #4a7a2e; background: #eaf3dc; }
+  .seed-row.empty { opacity: 0.55; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid; flex: none; display: inline-block; }
+  .sname { font-size: 13px; font-weight: 700; flex: 1; }
+  .scount { font-size: 13px; font-weight: 800; color: #4a7a2e; }
+  .buy { font-size: 11px; font-weight: 800; border: 1px solid #c9a227; background: #fff3c4; color: #7a5c00; border-radius: 6px; padding: 3px 6px; cursor: pointer; }
+  .buy:disabled { opacity: 0.4; cursor: default; }
+  #toolbelt { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .tool { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; text-align: left; padding: 8px 10px; border-radius: 8px; border: 2px solid #d8cdb2; background: #fff; cursor: pointer; color: #3a2f1d; }
+  .tool.selected { border-color: #4a7a2e; background: #eaf3dc; }
+  .ticon { font-size: 16px; }
+  .tkey { margin-left: auto; font-size: 11px; color: #8a7a55; border: 1px solid #d8cdb2; border-radius: 4px; padding: 1px 5px; }
+  .can-bar { height: 10px; background: #d8e8f0; border-radius: 5px; margin-top: 8px; overflow: hidden; }
+  #can-level { height: 100%; width: 100%; background: #4a90d9; border-radius: 5px; transition: width .2s; }
+  #can-text { font-size: 12px; font-weight: 700; color: #2c5f8f; margin-top: 4px; }
+  #cal-season { font-size: 17px; font-weight: 800; }
+  #cal-blurb { font-size: 12px; color: #8a7a55; font-style: italic; margin: 2px 0 6px; }
+  #cal-featured { font-size: 13px; background: #fff3c4; border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  #cal-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 6px; }
+  .cal-day { text-align: center; font-size: 13px; font-weight: 700; padding: 5px 0; background: #f7f3e2; border-radius: 6px; color: #8a7a55; }
+  .cal-day.past { background: #e8e2cc; color: #b0a488; }
+  .cal-day.today { background: #4a7a2e; color: #fff; }
+  #cal-strip { display: flex; gap: 4px; margin-bottom: 10px; }
+  .cal-season-chip { flex: 1; text-align: center; font-size: 11px; font-weight: 800; padding: 4px 0; border-radius: 6px; background: #f7f3e2; color: #b0a488; border-bottom: 3px solid transparent; }
+  .cal-season-chip.now { color: #3a2f1d; border-bottom-color: var(--sc); background: #fff; }
+  .cal-season-chip.past { text-decoration: line-through; }
+  .basket-row { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: #f7f3e2; border-radius: 8px; margin-bottom: 4px; }
+  .basket-empty { font-size: 12px; color: #8a7a55; font-style: italic; padding: 4px 2px; }
+  .svalue { margin-left: auto; font-size: 12px; font-weight: 800; color: #b8860b; }
+  #sell-all { width: 100%; margin-top: 6px; font-size: 14px; font-weight: 800; color: #fff; background: #b8860b; border: none; border-radius: 8px; padding: 9px; cursor: pointer; }
+  #sell-all:disabled { opacity: 0.45; cursor: default; }
+  #sell-all:hover:not(:disabled) { background: #d4a017; }
+  .goal-bar { height: 10px; background: #eee5c8; border-radius: 5px; overflow: hidden; margin-top: 6px; }
+  #goal-fill { height: 100%; width: 0%; background: #e07840; border-radius: 5px; transition: width .3s; }
+  #goal-text { font-size: 12px; font-weight: 700; color: #5a4a2a; }
+  #toast { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%) translateY(20px); background: rgba(58, 47, 29, 0.92); color: #fff; font-size: 14px; font-weight: 600; padding: 9px 18px; border-radius: 20px; opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; white-space: nowrap; z-index: 5; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #banner { position: absolute; left: 50%; top: 120px; transform: translateX(-50%) scale(.92); background: rgba(255, 253, 240, 0.97); border: 3px solid #6b8f3e; border-radius: 16px; padding: 16px 28px; text-align: center; opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; z-index: 6; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+  #banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+  #banner-title { font-size: 26px; font-weight: 800; color: #4a7a2e; }
+  #banner-sub { font-size: 14px; color: #5a4a2a; margin-top: 4px; max-width: 520px; }
+  #gameover { position: absolute; inset: 0; background: rgba(46, 74, 47, 0.88); display: none; align-items: center; justify-content: center; z-index: 7; }
+  #gameover.show { display: flex; }
+  #gameover .card { background: #fffdf0; border-radius: 18px; padding: 32px 44px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+  #final-title { font-size: 30px; font-weight: 800; color: #4a7a2e; }
+  #final-earned { font-size: 44px; font-weight: 800; color: #b8860b; margin: 10px 0; }
+  #final-sub { font-size: 14px; color: #5a4a2a; max-width: 420px; margin-bottom: 18px; }
+  #restart { font-size: 16px; font-weight: 800; color: #fff; background: #4a7a2e; border: none; border-radius: 10px; padding: 12px 24px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+  <div id="topbar" class="panel">
+    <div class="title">🌻 Sunpetal Acres<small>A GARDENING GAME</small></div>
+    <span id="coins">30🪙</span>
+    <span id="earned">0🪙 earned</span>
+    <span id="day-label">Day 1 / 40</span>
+    <div class="spacer"></div>
+    <button id="end-day" title="End the day — crops grow overnight if their soil is wet (Space)">🌙 End Day (Space)</button>
+  </div>
+
+  <div id="left-panel" class="panel">
+    <h2>🌱 Seed Pouch</h2>
+    <div id="seed-list"></div>
+    <h2 style="margin-top:12px">🧰 Toolbelt</h2>
+    <div id="toolbelt"></div>
+    <div class="can-bar"><div id="can-level"></div></div>
+    <div id="can-text">Water: 6/6</div>
+  </div>
+
+  <div id="right-panel" class="panel">
+    <h2>📅 Season Calendar</h2>
+    <div id="cal-season">Spring · Day 1 of 10</div>
+    <div id="cal-blurb">Soft rain, fresh leaves.</div>
+    <div id="cal-grid"></div>
+    <div id="cal-strip"></div>
+    <div id="cal-featured"></div>
+    <h2 style="margin-top:10px">🧺 Harvest Basket</h2>
+    <div id="basket-list"></div>
+    <button id="sell-all">Sell harvest</button>
+    <h2 style="margin-top:12px">🎯 Season Goal</h2>
+    <div id="goal-text"></div>
+    <div class="goal-bar"><div id="goal-fill"></div></div>
+  </div>
+
+  <div id="bottombar"><span><b>1</b> Seeds · <b>2</b> Watering Can · <b>3</b> Harvest Hand · Click a plot to act · <b>Space</b> End Day · <b>R</b> Refill at the pond</span><span>·</span><span>Plant for the season: the featured crop pays <b>×2</b></span></div>
+
+  <div id="toast"></div>
+  <div id="banner"><div id="banner-title"></div><div id="banner-sub"></div></div>
+  <div id="gameover"><div class="card">
+    <div id="final-title"></div>
+    <div id="final-earned"></div>
+    <div id="final-sub"></div>
+    <button id="restart">🌱 Start a new year</button>
+  </div></div>
+</div>
+
+<script>
+  // Fit the 1280x720 stage into any desktop window, keeping its aspect.
+  function fit() {
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    document.getElementById('stage').style.transform = 'scale(' + s + ')';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
