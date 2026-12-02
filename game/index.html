@@ -26,17 +26,20 @@
   #right-panel { right: 0; top: 56px; width: 304px; height: 624px; border-left: 3px solid #6b8f3e; overflow: hidden; }
   #bottombar { left: 0; bottom: 0; width: 1280px; height: 40px; display: flex; align-items: center; justify-content: center; background: #fffdf0; border-top: 3px solid #6b8f3e; font-size: 13px; color: #6a5c3e; gap: 8px; }
   #bottombar b { color: #4a7a2e; }
-  .seed-row { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; margin-bottom: 4px; background: #f7f3e2; }
+  .seed-row { display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; margin-bottom: 2px; background: #f7f3e2; }
   .seed-row:hover { border-color: #c9dba8; }
   .seed-row.selected { border-color: #4a7a2e; background: #eaf3dc; }
   .seed-row.empty { opacity: 0.55; }
-  .dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid; flex: none; display: inline-block; }
-  .sname { font-size: 13px; font-weight: 700; flex: 1; }
-  .scount { font-size: 13px; font-weight: 800; color: #4a7a2e; }
-  .buy { font-size: 11px; font-weight: 800; border: 1px solid #c9a227; background: #fff3c4; color: #7a5c00; border-radius: 6px; padding: 3px 6px; cursor: pointer; }
+  .seed-row.featured { background: #fff3c4; border-color: #e8c85a; }
+  .sdays { font-size: 10px; font-weight: 800; color: #8a7a55; }
+  .compost-line { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 8px; background: #efe6cf; border: 2px solid #d8cdb2; margin-top: 6px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid; flex: none; display: inline-block; }
+  .sname { font-size: 12px; font-weight: 700; flex: 1; white-space: nowrap; }
+  .scount { font-size: 12px; font-weight: 800; color: #4a7a2e; }
+  .buy { font-size: 10px; font-weight: 800; border: 1px solid #c9a227; background: #fff3c4; color: #7a5c00; border-radius: 6px; padding: 2px 4px; cursor: pointer; }
   .buy:disabled { opacity: 0.4; cursor: default; }
-  #toolbelt { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-  .tool { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; text-align: left; padding: 8px 10px; border-radius: 8px; border: 2px solid #d8cdb2; background: #fff; cursor: pointer; color: #3a2f1d; }
+  #toolbelt { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .tool { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; text-align: left; padding: 6px 10px; border-radius: 8px; border: 2px solid #d8cdb2; background: #fff; cursor: pointer; color: #3a2f1d; }
   .tool.selected { border-color: #4a7a2e; background: #eaf3dc; }
   .ticon { font-size: 16px; }
   .tkey { margin-left: auto; font-size: 11px; color: #8a7a55; border: 1px solid #d8cdb2; border-radius: 4px; padding: 1px 5px; }
@@ -98,6 +101,7 @@
     <div id="toolbelt"></div>
     <div class="can-bar"><div id="can-level"></div></div>
     <div id="can-text">Water: 6/6</div>
+    <div id="compost-row"></div>
   </div>
 
   <div id="right-panel" class="panel">
@@ -115,7 +119,7 @@
     <div class="goal-bar"><div id="goal-fill"></div></div>
   </div>
 
-  <div id="bottombar"><span><b>1</b> Seeds · <b>2</b> Watering Can · <b>3</b> Harvest Hand · Click a plot to act · <b>Space</b> End Day · <b>R</b> Refill at the pond</span><span>·</span><span>Plant for the season: the featured crop pays <b>×2</b></span></div>
+  <div id="bottombar"><span><b>1</b> Seeds · <b>2</b> Watering Can · <b>3</b> Harvest Hand · <b>4</b> Compost · Click a plot to act · <b>Space</b> End Day · <b>R</b> Refill at the pond</span><span>·</span><span>Plant for the season: the featured crop pays <b>×2</b></span></div>
 
   <div id="toast"></div>
   <div id="banner"><div id="banner-title"></div><div id="banner-sub"></div></div>
