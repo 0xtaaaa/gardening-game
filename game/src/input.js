@@ -1,7 +1,7 @@
 // input.js — keyboard and mouse: pick a tool, act on a plot, refill at the pond.
 // One job: turn user gestures into game actions. It never draws anything.
 
-import { plantSeed, waterPlot, harvestPlot, clearPlot, refillCan } from './state.js';
+import { plantSeed, waterPlot, harvestPlot, clearPlot, refillCan, applyCompost } from './state.js';
 import { plotAtPoint, pondRect, pointIn } from './layout.js';
 
 export function createInput(state, hooks) {
@@ -26,6 +26,11 @@ export function createInput(state, hooks) {
       const got = harvestPlot(state, bed, index);
       if (got) hooks.onHarvest(bed, index, got.cropId);
       else hooks.onNoop('hand');
+    } else if (state.tool === 'compost') {
+      const res = applyCompost(state, bed, index);
+      if (res === 'ok') hooks.onCompost(bed, index);
+      else if (res === 'empty') hooks.onNoop('no-compost');
+      else hooks.onNoop(res);
     }
   }
 
@@ -61,6 +66,7 @@ export function createInput(state, hooks) {
     if (e.key === '1') { state.tool = 'seeds'; hooks.onTool(); }
     else if (e.key === '2') { state.tool = 'can'; hooks.onTool(); }
     else if (e.key === '3') { state.tool = 'hand'; hooks.onTool(); }
+    else if (e.key === '4') { state.tool = 'compost'; hooks.onTool(); }
     else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hooks.onEndDay(); }
     else if (e.key === 'r' || e.key === 'R') {
       if (refillCan(state)) hooks.onRefill();

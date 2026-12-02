@@ -1,9 +1,9 @@
 // main.js — boots the game, runs the loop, wires actions to sound and HUD.
 // One job: orchestration. Rules live in state.js, drawing in render.js.
 
-import { newGame, endDay, sellBasket, buySeed, readyCount } from './state.js';
+import { newGame, endDay, sellBasket, buySeed, buyCompost, readyCount } from './state.js';
 import { seasonForDay } from './seasons.js';
-import { CROPS } from './crops.js';
+import { CROPS, COMPOST_COST } from './crops.js';
 import { drawGarden } from './render.js';
 import { createHud } from './hud.js';
 import { createInput } from './input.js';
@@ -55,6 +55,29 @@ function spawnSparks(bed, index) {
   }
 }
 
+function spawnPuffs(bed, index) {
+  const pr = plotRect(bed, index);
+  for (let i = 0; i < 10; i++) {
+    fx.particles.push({
+      kind: 'puff',
+      x: pr.x + 12 + Math.random() * (pr.w - 24),
+      y: pr.y + pr.h - 10 - Math.random() * 24,
+      vy: -24 - Math.random() * 24,
+      vx: (Math.random() - 0.5) * 20,
+      life: 1,
+    });
+  }
+  for (let i = 0; i < 6; i++) {
+    fx.particles.push({
+      kind: 'spark',
+      x: pr.x + 14 + Math.random() * (pr.w - 28),
+      y: pr.y + 12 + Math.random() * 20,
+      vy: -20 - Math.random() * 20,
+      life: 0.9,
+    });
+  }
+}
+
 const params = new URLSearchParams(location.search);
 const shotName = params.get('shot');
 const shotMode = !!shotName;
@@ -70,6 +93,16 @@ const hud = createHud(state, {
     } else {
       sfx.error();
       hud.toast('Not enough coins for that seed.');
+    }
+    hud.renderAll();
+  },
+  onBuyCompost() {
+    if (buyCompost(state)) {
+      sfx.coin();
+      hud.toast(`Bought 1 bag of compost for ${COMPOST_COST}🪙 — feed a plot with tool 4.`);
+    } else {
+      sfx.error();
+      hud.toast('Not enough coins for compost.');
     }
     hud.renderAll();
   },
@@ -101,6 +134,12 @@ input = createInput(state, {
     hud.renderAll();
   },
   onClear() { sfx.plant(); hud.toast('Cleared the withered plant.'); hud.renderAll(); },
+  onCompost(bed, index) {
+    sfx.compost();
+    spawnPuffs(bed, index);
+    hud.toast('Composted! This plot grows twice as fast for 2 days.');
+    hud.renderAll();
+  },
   onRefill() { sfx.refill(); hud.toast('Can refilled at the pond. 💧'); hud.renderAll(); },
   onTool() { hud.renderAll(); },
   onEndDay() { doEndDay(); },
@@ -108,6 +147,9 @@ input = createInput(state, {
     if (kind === 'empty') { sfx.error(); hud.toast('The can is empty — refill at the pond (R).'); }
     else if (kind === 'seeds') { sfx.error(); hud.toast('No seed of that kind left — buy more in the pouch.'); }
     else if (kind === 'wet') { hud.toast('That soil is already soaked.'); }
+    else if (kind === 'nocrop') { sfx.error(); hud.toast('Compost feeds a planted plot — plant a seed there first.'); }
+    else if (kind === 'fed') { hud.toast('That plot is already fed.'); }
+    else if (kind === 'no-compost') { sfx.error(); hud.toast('No compost left — buy a bag in the pouch.'); }
   },
 });
 
@@ -135,7 +177,7 @@ if (shotMode) {
   hud.renderAll();
 } else {
   hud.renderAll();
-  hud.toast('Welcome to Sunpetal Acres! Pick a seed, plant it, water it, harvest it.');
+  hud.toast('Welcome to Sunpetal Acres! Plant, water, feed with compost — and plant for the season.');
 }
 
 // Expose a self-test for the playtest harness.
