@@ -33,6 +33,7 @@ export const sfx = {
   harvest() { blip(523, 0.1, 'triangle', 0.09); blip(659, 0.1, 'triangle', 0.09, 0.07); blip(784, 0.16, 'triangle', 0.09, 0.14); },
   coin() { blip(988, 0.09, 'square', 0.05); blip(1319, 0.18, 'square', 0.05, 0.08); },
   refill() { blip(300, 0.3, 'sine', 0.07); blip(420, 0.25, 'sine', 0.06, 0.1); },
+  compost() { blip(180, 0.15, 'triangle', 0.09); blip(240, 0.2, 'sine', 0.07, 0.08); blip(320, 0.12, 'triangle', 0.06, 0.16); },
   error() { blip(160, 0.15, 'sawtooth', 0.05); },
   season() { [523, 659, 784, 1047].forEach((f, i) => blip(f, 0.18, 'triangle', 0.08, i * 0.09)); },
   day() { blip(392, 0.12, 'triangle', 0.07); blip(523, 0.18, 'triangle', 0.07, 0.1); },

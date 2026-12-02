@@ -11,7 +11,7 @@ export const SEASONS = [
 
 export const TOTAL_DAYS = DAYS_PER_SEASON * SEASONS.length; // 40
 export const GOAL_DAY = 30; // end of Autumn: the season goal is due
-export const GOAL_COINS = 250;
+export const GOAL_COINS = 300;
 
 export function seasonForDay(day) {
   const index = Math.min(SEASONS.length - 1, Math.floor((day - 1) / DAYS_PER_SEASON));

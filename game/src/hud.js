@@ -1,8 +1,8 @@
-// hud.js — the interface around the garden: seed pouch, season calendar,
-// harvest basket, toolbelt, coins and goal. One job: keep the DOM in sync
-// with the state. It never touches the canvas.
+// hud.js — the interface around the garden: seed pouch, compost, season
+// calendar, harvest basket, toolbelt, coins and goal. One job: keep the DOM
+// in sync with the state. It never touches the canvas.
 
-import { CROPS, CROP_ORDER } from './crops.js';
+import { CROPS, CROP_ORDER, COMPOST_COST } from './crops.js';
 import { SEASONS, seasonForDay, dayInSeason, DAYS_PER_SEASON, GOAL_COINS, GOAL_DAY, featuredBonus } from './seasons.js';
 import { CAN_CAPACITY, basketValue } from './state.js';
 
@@ -19,6 +19,7 @@ export function createHud(state, actions) {
     { id: 'seeds', key: '1', label: 'Seeds', icon: '🌱' },
     { id: 'can', key: '2', label: 'Watering Can', icon: '🚿' },
     { id: 'hand', key: '3', label: 'Harvest Hand', icon: '✋' },
+    { id: 'compost', key: '4', label: 'Compost', icon: '🪱' },
   ];
   $('toolbelt').innerHTML = tools.map((t) => (
     `<button class="tool" data-tool="${t.id}"><span class="ticon">${t.icon}</span>${t.label}<span class="tkey">${t.key}</span></button>`
@@ -33,6 +34,9 @@ export function createHud(state, actions) {
   $('end-day').addEventListener('click', () => actions.onEndDay());
   $('sell-all').addEventListener('click', () => actions.onSell());
   $('restart').addEventListener('click', () => actions.onRestart());
+  $('compost-row').addEventListener('click', (e) => {
+    if (e.target.closest('[data-buy-compost]')) actions.onBuyCompost();
+  });
 
   function renderSeedList() {
     $('seed-list').innerHTML = CROP_ORDER.map((id) => {
@@ -40,9 +44,10 @@ export function createHud(state, actions) {
       const count = state.seeds[id] ?? 0;
       const afford = state.coins >= c.seedCost;
       const featured = seasonForDay(state.day).featured === id;
-      return `<div class="seed-row ${state.selectedCrop === id && state.tool === 'seeds' ? 'selected' : ''} ${count === 0 ? 'empty' : ''}" data-crop="${id}">
+      return `<div class="seed-row ${state.selectedCrop === id && state.tool === 'seeds' ? 'selected' : ''} ${count === 0 ? 'empty' : ''} ${featured ? 'featured' : ''}" data-crop="${id}">
         ${cropDot(id)}
-        <span class="sname">${c.name}${featured ? ' ★' : ''}</span>
+        <span class="sname">${c.name}</span>
+        <span class="sdays">${c.days}d</span>
         <span class="scount">×${count}</span>
         <button class="buy" data-buy="${id}" ${afford ? '' : 'disabled'} title="Buy one seed — ${c.seedCost} coins">+${c.seedCost}🪙</button>
       </div>`;
@@ -58,6 +63,16 @@ export function createHud(state, actions) {
       actions.onTool();
     }
   });
+
+  function renderCompost() {
+    const afford = state.coins >= COMPOST_COST;
+    $('compost-row').innerHTML = `<div class="compost-line">
+      <span class="ticon">🪱</span>
+      <span class="sname">Compost</span>
+      <span class="scount">×${state.compost}</span>
+      <button class="buy" data-buy-compost ${afford ? '' : 'disabled'} title="Buy one bag of compost — ${COMPOST_COST} coins. A fed plot grows twice as fast for 2 days.">+${COMPOST_COST}🪙</button>
+    </div>`;
+  }
 
   function renderCalendar() {
     const season = seasonForDay(state.day);
@@ -104,6 +119,7 @@ export function createHud(state, actions) {
       b.classList.toggle('selected', b.dataset.tool === state.tool);
     });
     renderSeedList();
+    renderCompost();
     renderCalendar();
     renderBasket();
   }
